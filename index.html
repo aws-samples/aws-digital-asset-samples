@@ -1,1075 +1,195 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta
-    name="google-site-verification"
-    content="WYAm-8ocfOrjM8J2iF7SCrLtiR-jwvEVzB4pKFAch3k"
-  />
-
-  <title>AWS Digital Asset Samples</title>
-  <meta
-    name="description"
-    content="Reference architectures for digital asset workflows on AWS, including financial messaging integration, settlement, tokenization, price feeds, proof-of-reserves, and digital asset payments."
-  />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: rgba(17, 24, 39, 0.88);
-      --surface-subtle: rgba(255, 255, 255, 0.035);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --muted-2: #94a3b8;
-      --border: rgba(148, 163, 184, 0.28);
-      --border-strong: rgba(148, 163, 184, 0.42);
-      --accent: #ff9900;
-      --accent-hover: #ffad33;
-      --link: #7dd3fc;
-      --link-hover: #bae6fd;
-      --radius: 18px;
-      --max-width: 1080px;
-      --content-width: 880px;
-      --shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-width: 320px;
-      font-family:
-        "Open Sans",
-        system-ui,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-      background:
-        radial-gradient(
-          circle at top left,
-          rgba(255, 153, 0, 0.1),
-          transparent 30rem
-        ),
-        radial-gradient(
-          circle at top right,
-          rgba(125, 211, 252, 0.06),
-          transparent 28rem
-        ),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    a:focus-visible {
-      outline: 3px solid var(--link);
-      outline-offset: 4px;
-      border-radius: 6px;
-    }
-
-    .skip-link {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      z-index: 100;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--text);
-      color: var(--bg);
-      font-weight: 700;
-      transform: translateY(-160%);
-      transition: transform 0.15s ease;
-    }
-
-    .skip-link:focus {
-      transform: translateY(0);
-    }
-
-    .container {
-      width: min(calc(100% - 32px), var(--max-width));
-      margin-inline: auto;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      isolation: isolate;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.98);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-    }
-
-    .nav {
-      min-height: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .brand {
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    .nav-links a:hover {
-      color: var(--text);
-    }
-
-    main {
-      display: block;
-    }
-
-    .hero {
-      padding: 88px 0 52px;
-    }
-
-    .hero-content {
-      max-width: var(--content-width);
-    }
-
-    h1 {
-      max-width: 18ch;
-      margin: 0;
-      font-size: clamp(2.4rem, 6vw, 4.25rem);
-      font-weight: 600;
-      line-height: 1.06;
-      letter-spacing: -0.04em;
-      text-wrap: balance;
-    }
-
-    .hero-intro {
-      max-width: 720px;
-      margin: 24px 0 0;
-      color: var(--muted);
-      font-size: clamp(1.05rem, 2vw, 1.22rem);
-    }
-
-    .hero-detail {
-      max-width: 720px;
-      margin: 12px 0 0;
-      color: var(--muted-2);
-      font-size: 0.98rem;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 32px;
-    }
-
-    .button,
-    .sample-link,
-    .blog-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0 18px;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      font-family: inherit;
-      font-weight: 800;
-      line-height: 1.2;
-      text-align: center;
-      transition:
-        transform 0.16s ease,
-        background-color 0.16s ease,
-        border-color 0.16s ease,
-        color 0.16s ease;
-    }
-
-    .button:hover,
-    .sample-link:hover,
-    .blog-link:hover {
-      transform: translateY(-1px);
-    }
-
-    .button-primary,
-    .sample-link {
-      background: var(--accent);
-      color: #111827;
-    }
-
-    .button-primary:hover,
-    .sample-link:hover {
-      background: var(--accent-hover);
-    }
-
-    .button-secondary,
-    .blog-link {
-      border-color: var(--border-strong);
-      background: var(--surface-subtle);
-      color: var(--link);
-    }
-
-    .button-secondary:hover,
-    .blog-link:hover {
-      border-color: var(--link);
-      color: var(--link-hover);
-    }
-
-    section[id] {
-      scroll-margin-top: 96px;
-    }
-
-    .content-section {
-      padding: 30px 0 24px;
-    }
-
-    .section-header {
-      max-width: 760px;
-      margin-bottom: 20px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-size: clamp(1.6rem, 3vw, 2rem);
-      font-weight: 800;
-      line-height: 1.2;
-      letter-spacing: -0.035em;
-      text-wrap: balance;
-    }
-
-    .section-intro {
-      margin: 10px 0 0;
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .samples {
-      display: grid;
-      gap: 16px;
-    }
-
-    .sample {
-      display: grid;
-      gap: 22px;
-      padding: 26px 26px 28px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--surface-subtle);
-    }
-
-    .sample-header {
-      display: grid;
-      gap: 10px;
-      max-width: 760px;
-    }
-
-    .sample-header--wide {
-      max-width: 100%;
-    }
-
-    .sample-title {
-      margin: 0;
-      font-size: clamp(1.25rem, 2.5vw, 1.5rem);
-      font-weight: 800;
-      line-height: 1.28;
-      letter-spacing: -0.025em;
-      text-wrap: balance;
-    }
-
-    .use-case-label,
-    .pattern-title {
-      margin: 0;
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 800;
-      letter-spacing: 0.055em;
-      text-transform: uppercase;
-    }
-
-    .use-case {
-      max-width: 72ch;
-      margin: 0;
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .sample-pattern {
-      display: grid;
-      gap: 10px;
-      max-width: 800px;
-    }
-
-    .pattern-list {
-      display: grid;
-      gap: 10px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .pattern-list li {
-      display: grid;
-      grid-template-columns: 30px minmax(0, 1fr);
-      gap: 10px;
-      align-items: start;
-      color: var(--muted);
-      font-size: 0.96rem;
-      line-height: 1.5;
-    }
-
-    .step-number {
-      width: 26px;
-      height: 26px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 1px;
-      border: 1px solid rgba(255, 153, 0, 0.32);
-      border-radius: 999px;
-      background: rgba(255, 153, 0, 0.12);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .sample-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .sample-link,
-    .blog-link {
-      min-width: 142px;
-      font-size: 0.92rem;
-    }
-
-    .builds-on-tag {
-      display: inline-flex;
-      align-items: center;
-      width: fit-content;
-      padding: 5px 11px;
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      border-radius: 999px;
-      background: rgba(125, 211, 252, 0.09);
-      color: var(--link);
-      font-size: 0.79rem;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-
-    .node-runners {
-      margin-top: 56px;
-      padding: 40px 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .node-runners-text {
-      margin: 0;
-      font-size: 1.05rem;
-      color: var(--muted);
-    }
-
-    .node-runners-text a {
-      color: var(--link);
-      font-weight: 700;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .site-footer {
-      padding: 36px 0;
-      border-top: 1px solid var(--border);
-      color: var(--muted-2);
-      font-size: 0.92rem;
-    }
-
-    @media (max-width: 760px) {
-      .nav {
-        min-height: auto;
-        padding: 17px 0;
-      }
-
-      .nav-links {
-        display: none;
-      }
-
-      .hero {
-        padding: 56px 0 34px;
-      }
-
-      .content-section {
-        padding-top: 24px;
-      }
-    }
-
-    @media (max-width: 560px) {
-      .container {
-        width: min(calc(100% - 24px), var(--max-width));
-      }
-
-      h1 {
-        font-size: clamp(2.25rem, 12vw, 3.2rem);
-      }
-
-      .actions {
-        flex-direction: column;
-      }
-
-      .button,
-      .sample-link,
-      .blog-link {
-        width: 100%;
-      }
-
-      .sample-actions {
-        flex-direction: column;
-      }
-
-      .sample {
-        gap: 18px;
-        padding: 22px 18px 24px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-
-      *,
-      *::before,
-      *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digital asset samples on AWS</title>
+<meta name="description" content="Open-source reference architectures for key management, financial messaging, settlement, tokenization, price feeds, proof of reserves, and digital asset payments.">
+<meta name="google-site-verification" content="WYAm-8ocfOrjM8J2iF7SCrLtiR-jwvEVzB4pKFAch3k">
+<link rel="canonical" href="https://aws-samples.github.io/aws-digital-asset-samples/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AWS">
+<meta property="og:title" content="Digital asset samples on AWS">
+<meta property="og:description" content="Open-source reference architectures for key management, financial messaging, settlement, tokenization, price feeds, proof of reserves, and digital asset payments.">
+<meta property="og:url" content="https://aws-samples.github.io/aws-digital-asset-samples/">
+<meta property="og:image" content="https://aws-samples.github.io/aws-digital-asset-samples/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Digital asset samples on AWS">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/aws-kernel.css">
+<style>
+.aws-catalog .aws-card { grid-column: span 3; }
+.aws-card-links { display: flex; flex-wrap: wrap; column-gap: 24px; row-gap: 12px; }
+.aws-catalog .aws-card { display: flex; flex-direction: column; }
+.aws-card-foot { margin-top: auto; padding-top: max(24px, calc(var(--aws-x) * 0.5)); display: flex; flex-direction: column; align-items: flex-start; row-gap: 16px; }
+.aws-section--joined { padding-top: 0; }
+.aws-section--joined > .aws-container { border-top: 1px solid currentColor; padding-top: var(--aws-section-space); }
+.aws-section--joined.aws-surface-off-white { padding-top: var(--aws-section-space); }
+.aws-section--joined.aws-surface-off-white > .aws-container { border-top: 0; padding-top: 0; }
+.aws-card-btn { --aws-cta-size: 15px; }
+.aws-card-links { column-gap: 20px; }
+.aws-surface-off-white .aws-button { background-color: var(--aws-black); color: var(--aws-white); }
+@media (min-width: 769px) { .aws-cta-band__text { grid-column: 1 / span 7; } .aws-cta-band__actions { grid-column: 8 / span 5; } }
+@media (max-width: 768px) { .aws-cta-band__text, .aws-cta-band__actions { grid-column: 1 / -1; } }
+.aws-card-foot .aws-tag { white-space: nowrap; }
+#implementations .aws-catalog .aws-card { grid-column: span 6; }
+@media (max-width: 768px) { #implementations .aws-catalog .aws-card { grid-column: span 12; } .aws-card-foot .aws-tag { white-space: normal; } }
+@media (max-width: 1365.98px) { .aws-catalog .aws-card { grid-column: span 6; } }
+@media (max-width: 768px) { .aws-hero .aws-line { display: inline; } .aws-hero .aws-line + .aws-line::before { content: " "; } .aws-catalog .aws-card { grid-column: span 12; } }
+</style>
 </head>
-
-<body>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
-
-  <header class="site-header">
-    <nav class="container nav" aria-label="Primary navigation">
-      <a class="brand" href="#">AWS Digital Asset Samples</a>
-
-      <div class="nav-links">
-        <a href="#sample-list">Reference patterns</a>
-        <a href="#implementation-list">Implementations</a>
-      </div>
-    </nav>
-  </header>
-
-  <main id="main-content">
-    <section class="hero" aria-labelledby="page-title">
-      <div class="container">
-        <div class="hero-content">
-          <h1 id="page-title">
-            Digital asset reference architectures on AWS
-          </h1>
-
-          <p class="hero-detail">
-            Explore financial messaging integration, settlement, tokenization,
-            price feeds, proof of reserves, key management, and digital asset
-            payments.
-          </p>
-
-          <div class="actions">
-            <a class="button button-primary" href="#sample-list">
-              Explore reference patterns
-            </a>
-
-            <a class="button button-secondary" href="#implementation-list">
-              View implementations
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="sample-list"
-      class="content-section"
-      aria-labelledby="patterns-heading"
-    >
-      <div class="container">
-        <div class="section-header">
-          <h2 id="patterns-heading" class="section-title">
-            Reference patterns
-          </h2>
-
-          <p class="section-intro">
-            Reusable architectures that explain the core building blocks of a
-            digital asset workflow on AWS. Start here when designing a new
-            solution.
-          </p>
-        </div>
-
-        <div class="samples">
-          <article class="sample">
-            <header class="sample-header">
-              <h3 class="sample-title">Key management &amp; custody</h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Secure private key custody and transaction signing, from
-                single-key KMS accounts to MPC wallets in Nitro Enclaves.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Generate or import private keys in a hardened environment
-                    (KMS, Nitro Enclaves, or MPC co-signer).
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Sign blockchain transactions without exposing key material.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Restrict signing authority through KMS key policies or
-                    enclave attestation.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/aws-kms-ethereum-accounts"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the AWS KMS Ethereum accounts repository"
-              >
-                KMS repository
-              </a>
-
-              <a
-                class="blog-link"
-                href="https://github.com/aws-samples/aws-nitro-enclave-blockchain-wallet"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the AWS Nitro Enclaves blockchain wallet repository"
-              >
-                Enclaves repository
-              </a>
-
-              <a
-                class="blog-link"
-                href="https://aws.amazon.com/blogs/web3/build-a-real-world-asset-tokenization-solution-on-aws-with-fireblocks/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Read the Fireblocks tokenization blog post"
-              >
-                Fireblocks blog
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header">
-              <h3 class="sample-title">
-                Bridging financial messaging systems to digital asset settlement
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Connect off-chain financial instructions to blockchain-based
-                settlement.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Receive a financial message or settlement instruction.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Normalize, sign, store, and orchestrate the instruction.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Execute validated on-chain token movement or another
-                    settlement action.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-offchain-to-onchain-settlement"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the financial messaging to digital asset settlement repository"
-              >
-                Open repository
-              </a>
-
-              <a
-                class="blog-link"
-                href="https://aws.amazon.com/blogs/web3/bridging-financial-messaging-systems-to-digital-asset-settlement/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Read the financial messaging to digital asset settlement blog post"
-              >
-                Read blog
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header sample-header--wide">
-              <h3 class="sample-title">
-                AWS Chainlink Runtime Environment (CRE) Price Feeds &amp; Proof of Reserves
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Deliver price, reserve, or collateral data to smart contracts.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Expose price, reserve, or collateral data through AWS
-                    services.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Use Chainlink CRE to fetch the data and coordinate execution.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Update smart contracts with feed, reserve, or collateral
-                    state.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-cre-price-feed-proof-of-reserves"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the AWS CRE price feeds and proof of reserves repository"
-              >
-                Open repository
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header">
-              <h3 class="sample-title">
-                Serverless Digital Asset Payments
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Generate invoices, detect blockchain payments, and sweep
-                confirmed funds to treasury.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Create an invoice, payment request, or checkout event.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Monitor blockchain activity and update the payment status.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Confirm the payment and sweep the funds to treasury.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-serverless-digital-asset-payments"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the serverless digital asset payments repository"
-              >
-                Open repository
-              </a>
-
-              <a
-                class="blog-link"
-                href="https://aws.amazon.com/blogs/web3/processing-digital-asset-payments-on-aws/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Read the serverless digital asset payments blog post"
-              >
-                Read blog
-              </a>
-            </footer>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section
-      id="implementation-list"
-      class="content-section"
-      aria-labelledby="implementations-heading"
-    >
-      <div class="container">
-        <div class="section-header">
-          <h2 id="implementations-heading" class="section-title">
-            Example implementations
-          </h2>
-
-          <p class="section-intro">
-            Concrete solutions that apply the reference patterns to specific
-            digital asset use cases.
-          </p>
-        </div>
-
-        <div class="samples">
-          <article class="sample">
-            <header class="sample-header">
-              <span class="builds-on-tag">
-                Builds on: Bridging financial messaging systems
-              </span>
-
-              <h3 class="sample-title">Tokenized deposits</h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Issue and redeem tokenized commercial-bank deposits from
-                off-chain instructions.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Receive a deposit or redemption instruction from a bank
-                    system.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Normalize, sign, store, and orchestrate the instruction.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Mint or burn deposit tokens on a private Hyperledger Besu
-                    network to match the ledger.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-tokenized-deposits-settlement"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the tokenized deposits settlement repository"
-              >
-                Open repository
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header">
-              <span class="builds-on-tag">
-                Builds on: CRE Price Feeds &amp; Proof of Reserves
-              </span>
-
-              <h3 class="sample-title">
-                Synthetic tokenized equity
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Mint a token that tracks an S&amp;P 500 ETF price as
-                USDC-collateralized debt, without holding the underlying shares.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Serve real-time ETF prices through a Lambda, DynamoDB, and
-                    API Gateway backend.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Chainlink CRE reads that price plus on-chain collateral,
-                    computes the collateralization ratio, and writes price and
-                    health back on-chain through DON consensus.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Deposit USDC to mint the token, burn to unlock, and liquidate
-                    undercollateralized positions.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-tokenized-fund"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the tokenized fund repository"
-              >
-                Open repository
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header">
-              <h3 class="sample-title">
-                Delivery versus Payment (DvP)
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Settle tokenized securities atomically, so the asset and payment
-                transfer together or not at all.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Escrow both legs of a trade—tokens and stablecoin—using a
-                    smart contract.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Validate the KYC allowlist, manage timeouts, and log audit
-                    events.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Execute an atomic swap or refund in a single transaction.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-digital-asset-delivery-vs-payment"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the Delivery versus Payment repository"
-              >
-                Open repository
-              </a>
-            </footer>
-          </article>
-
-          <article class="sample">
-            <header class="sample-header">
-              <h3 class="sample-title">
-                Agentic payments
-              </h3>
-
-              <p class="use-case-label">Use case</p>
-
-              <p class="use-case">
-                Enable conversational AI agents to purchase goods, settle USDC
-                micropayments, and process refunds autonomously.
-              </p>
-            </header>
-
-            <div class="sample-pattern">
-              <p class="pattern-title">How it works</p>
-
-              <ol class="pattern-list">
-                <li>
-                  <span class="step-number" aria-hidden="true">1</span>
-                  <span>
-                    Authenticate the user and provision an embedded wallet with
-                    spending limits.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">2</span>
-                  <span>
-                    Let the agent browse products, handle HTTP 402 responses,
-                    and initiate payment through the x402 protocol.
-                  </span>
-                </li>
-
-                <li>
-                  <span class="step-number" aria-hidden="true">3</span>
-                  <span>
-                    Sign and settle USDC on-chain through the x402 facilitator.
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <footer class="sample-actions">
-              <a
-                class="sample-link"
-                href="https://github.com/aws-samples/sample-agentic-serverless-payments"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open the agentic serverless payments repository"
-              >
-                Open repository
-              </a>
-            </footer>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="node-runners">
-      <div class="container">
-        <p class="node-runners-text">
-          Need blockchain node infrastructure?
-          <a
-            href="https://aws-samples.github.io/aws-blockchain-node-runners/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >AWS Node Runners</a>
-        </p>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      Review each linked repository for source code, setup instructions,
-      deployment steps, security considerations, and license details.
+<body id="top" class="aws-surface-black">
+<svg class="aws-glyphs" aria-hidden="true" focusable="false"><symbol id="aws-glyph-chain-1" viewBox="0 0 150 150"><path d="M112.232 81.6323C108.085 77.4848 102.687 75.3548 97.2548 75.2298C91.5798 75.2848 85.8873 73.1498 81.5573 68.8198C77.2273 64.4898 75.0923 58.7973 75.1473 53.1223C75.0223 47.6873 72.8923 42.2898 68.7448 38.1448C60.1923 29.5923 46.3223 29.5923 37.7698 38.1448C29.2173 46.6973 29.2173 60.5673 37.7698 69.1198C41.9123 73.2623 47.3023 75.3923 52.7298 75.5223C58.4123 75.4623 64.1148 77.5948 68.4498 81.9323C72.7848 86.2673 74.9198 91.9698 74.8598 97.6523C74.9898 103.08 77.1198 108.47 81.2623 112.612C89.8148 121.165 103.685 121.165 112.237 112.612C120.79 104.06 120.79 90.1898 112.237 81.6373L112.232 81.6323Z" fill="#000000"/></symbol><symbol id="aws-glyph-chain-2" viewBox="0 0 150 150"><path d="M104.273 77.9551C98.6908 77.9551 93.6233 80.1526 89.8808 83.7276C86.0983 87.5851 80.8284 89.9801 75.0009 89.9801C69.1734 89.9801 63.9034 87.5851 60.1208 83.7276C56.3784 80.1551 51.3134 77.9576 45.7309 77.9576C34.2159 77.9576 24.8809 87.2926 24.8809 98.8076C24.8809 110.323 34.2159 119.658 45.7309 119.658C51.3084 119.658 56.3684 117.463 60.1109 113.898C63.8959 110.033 69.1684 107.63 75.0059 107.63C80.8433 107.63 86.1159 110.03 89.9008 113.895C93.6409 117.463 98.7033 119.655 104.281 119.655C115.796 119.655 125.131 110.32 125.131 98.8051C125.131 87.2901 115.796 77.9551 104.281 77.9551H104.273Z" fill="#000000"/><path d="M104.273 31.0957C98.6908 31.0957 93.6234 33.2932 89.8809 36.8682C86.0984 40.7257 80.8284 43.1207 75.0009 43.1207C69.1734 43.1207 63.9034 40.7257 60.1209 36.8682C56.3784 33.2957 51.3134 31.0982 45.7309 31.0982C34.2159 31.0982 24.8809 40.4332 24.8809 51.9482C24.8809 63.4632 34.2159 72.7982 45.7309 72.7982C51.3084 72.7982 56.3684 70.6032 60.1109 67.0382C63.8959 63.1732 69.1684 60.7707 75.0059 60.7707C80.8434 60.7707 86.1159 63.1707 89.9009 67.0357C93.6409 70.6032 98.7033 72.7957 104.281 72.7957C115.796 72.7957 125.131 63.4607 125.131 51.9457C125.131 40.4307 115.796 31.0957 104.281 31.0957H104.273Z" fill="#000000"/></symbol></svg>
+<a class="aws-skip" href="#main">Skip to content</a>
+
+<header class="aws-hero aws-surface-black">
+  <div class="aws-hero__seq"><div class="aws-blockstrip" style="--len:12;--depth:6"><a href="#top" style="--s:2"><img class="aws-block-logo" src="assets/logos/AWS_Logo_Block_RGB_2c_White.svg" alt="AWS"></a><svg class="aws-block" viewBox="0 0 150 150" aria-hidden="true" focusable="false" style="--s:4"><rect width="150" height="150" fill="#B052FF"/><use href="#aws-glyph-chain-1"/></svg><svg class="aws-block" viewBox="0 0 150 150" aria-hidden="true" focusable="false" style="--s:6"><rect width="150" height="150" fill="#FF6200"/><use href="#aws-glyph-chain-2"/></svg></div></div>
+  <nav class="aws-hero__nav" aria-label="Main">
+    <a href="#patterns">Patterns</a>
+    <a href="#implementations">Implementations</a>
+    <a class="aws-button" href="https://github.com/aws-samples/aws-digital-asset-samples">GitHub</a>
+  </nav>
+  <div class="aws-hero__copy aws-stack">
+    
+    <h1 class="aws-headline aws-headline--close">Digital asset samples on AWS</h1>
+    <p class="aws-subhead">Open-source reference architectures for key management, financial messaging, settlement, tokenization, price feeds, proof of reserves, and digital asset payments.</p>
+    <div class="aws-actions">
+      <a class="aws-button" href="#patterns">See the patterns</a>
+      <a class="aws-link" href="#implementations">View implementations</a>
     </div>
-  </footer>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="aws-section aws-section--joined aws-surface-black" id="patterns" aria-labelledby="patterns-h">
+    <div class="aws-container">
+      <div class="aws-stack aws-stack--section aws-section-head">
+        <h2 class="aws-headline" id="patterns-h">Reference patterns</h2>
+      </div>
+      <div class="aws-cols aws-cards aws-catalog">
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Key management and custody</h3>
+          <p class="aws-body">Sign transactions without exposing keys, from AWS KMS accounts to MPC wallets in Nitro Enclaves.</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/aws-kms-ethereum-accounts">KMS repo</a><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/aws-nitro-enclave-blockchain-wallet">Nitro Enclaves repo</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Financial messaging to settlement</h3>
+          <p class="aws-body">Turn off-chain financial instructions into validated on-chain settlement.</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-offchain-to-onchain-settlement">Repo</a><a class="aws-link" href="https://aws.amazon.com/blogs/web3/bridging-financial-messaging-systems-to-digital-asset-settlement/">Blog</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Price feeds and proof of reserves</h3>
+          <p class="aws-body">Deliver price, reserve, or collateral data from AWS to smart contracts with Chainlink Runtime Environment (CRE).</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-cre-price-feed-proof-of-reserves">Repo</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Serverless digital asset payments</h3>
+          <p class="aws-body">Issue invoices, detect on-chain payments, and sweep confirmed funds to treasury.</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-serverless-digital-asset-payments">Repo</a><a class="aws-link" href="https://aws.amazon.com/blogs/web3/processing-digital-asset-payments-on-aws/">Blog</a></p>
+          </div>
+        </article>
+        
+      </div>
+    </div>
+  </section>
+
+  <section class="aws-section aws-section--joined aws-surface-off-white" id="implementations" aria-labelledby="implementations-h">
+    <div class="aws-container">
+      <div class="aws-stack aws-stack--section aws-section-head">
+        <h2 class="aws-headline" id="implementations-h">Example implementations</h2>
+      </div>
+      <div class="aws-cols aws-cards aws-catalog">
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Tokenized deposits</h3>
+          <p class="aws-body">Mint and burn tokenized bank deposits on Hyperledger Besu from off-chain instructions.</p>
+          <div class="aws-card-foot">
+            <p class="aws-tag">Builds on: Financial messaging</p>
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-tokenized-deposits-settlement">Repo</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Synthetic tokenized equity</h3>
+          <p class="aws-body">Mint a USDC-collateralized token that tracks an S&amp;P 500 ETF price, without holding the shares.</p>
+          <div class="aws-card-foot">
+            <p class="aws-tag">Builds on: Price feeds and proof of reserves</p>
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-tokenized-fund">Repo</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Delivery versus payment</h3>
+          <p class="aws-body">Settle tokenized securities atomically: the asset and the payment move together or not at all.</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-digital-asset-delivery-vs-payment">Repo</a></p>
+          </div>
+        </article>
+        
+        <article class="aws-card aws-rule-top aws-stack aws-stack--card">
+          <h3 class="aws-headline">Agentic payments</h3>
+          <p class="aws-body">Let AI agents buy goods and settle USDC micropayments through the x402 protocol.</p>
+          <div class="aws-card-foot">
+            
+            <p class="aws-actions aws-card-links"><a class="aws-button aws-card-btn" href="https://github.com/aws-samples/sample-agentic-serverless-payments">Repo</a></p>
+          </div>
+        </article>
+        
+      </div>
+    </div>
+  </section>
+
+  <section class="aws-section aws-section--joined aws-surface-black" id="nodes" aria-labelledby="cta-h">
+    <div class="aws-container aws-cols">
+      <div class="aws-cta-band__text aws-stack aws-stack--section">
+        <p class="aws-tag">Networks and nodes</p>
+        <h2 class="aws-headline" id="cta-h">Need a network too?</h2>
+        <p class="aws-subhead">Run a private Ethereum Virtual Machine (EVM) network in your own account with Besu Private Chain, or public-chain nodes with AWS Node Runners.</p>
+      </div>
+      <div class="aws-cta-band__actions aws-actions">
+        <a class="aws-button" href="https://github.com/aws-samples/besu-private-chain">Explore Besu Private Chain</a>
+        <a class="aws-link" href="https://aws-samples.github.io/aws-blockchain-node-runners/">Explore Node Runners</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="aws-footer aws-surface-black" id="help">
+  <div class="aws-container">
+    <div class="aws-cols aws-footer__top">
+      <div class="aws-footer__brand aws-stack aws-stack--card">
+        <img class="aws-logo aws-logo--flush" src="assets/logos/AWS_Logo_Primary_RGB_2c_White.svg" alt="AWS" style="--aws-logo-artwork: 64px">
+        <p class="aws-body">Review each repository for setup steps and license details.</p>
+      </div>
+      
+      <nav class="aws-footer__col" aria-label="Resources">
+        <h2>Resources</h2>
+        <ul><li><a href="https://aws.amazon.com/blogs/web3/">AWS Web3 blog</a></li><li><a href="https://github.com/aws-samples/besu-private-chain">Besu Private Chain</a></li><li><a href="https://aws-samples.github.io/aws-blockchain-node-runners/">AWS Node Runners</a></li><li><a href="https://github.com/aws-samples/aws-digital-asset-samples">GitHub</a></li></ul>
+      </nav>
+      
+    </div>
+    <p class="aws-footer__legal">© 2026, Amazon Web Services, Inc. or its affiliates. All rights reserved. This page is licensed under MIT-0.</p>
+  </div>
+</footer>
 </body>
 </html>
