@@ -1,3 +1,87 @@
+@font-face {
+  font-family: "Ember Modern Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernDisplayV1.1-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernDisplay-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Text";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernTextV1.1-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Text";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernTextV1.1-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern SemiMono Beta 08";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernSemiMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern SemiMono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernSemiMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern SemiMono Beta 08";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernSemiMono-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern SemiMono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernSemiMono-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Mono BETA 08";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/EmberModernMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Mono BETA 08";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernMono-Medium.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Ember Modern Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/EmberModernMono-Medium.woff2") format("woff2");
+}
 :root {
   --aws-white: #FFFFFF;
   --aws-off-white: #F5F3EF;
