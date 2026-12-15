@@ -6,7 +6,7 @@ Explore AWS sample implementations for financial messaging integration, settleme
 
 ## Reference patterns
 
-| Use case | Repo | Pattern | Related blog |
+| Use case | GitHub repository | Pattern | Related blog |
 | --- | --- | --- | --- |
 | Secure private key custody and transaction signing, from single-key KMS accounts to MPC wallets in Nitro Enclaves | [AWS KMS Ethereum Accounts](https://github.com/aws-samples/aws-kms-ethereum-accounts), [AWS Nitro Enclave Blockchain Wallet](https://github.com/aws-samples/aws-nitro-enclave-blockchain-wallet) | Generate or import private keys in a hardened environment (KMS, Nitro Enclaves, or MPC co-signer), sign transactions without exposing key material, and restrict signing authority through key policies or enclave attestation. | [Fireblocks blog](https://aws.amazon.com/blogs/web3/build-a-real-world-asset-tokenization-solution-on-aws-with-fireblocks/) |
 | Connect off-chain financial instructions to digital asset settlement workflows | [Bridging financial messaging systems to digital asset settlement](https://github.com/aws-samples/sample-offchain-to-onchain-settlement) | Ingest, validate, orchestrate, and execute settlement instructions for on-chain token actions, such as issuance or redemption. | [Read blog](https://aws.amazon.com/blogs/web3/bridging-financial-messaging-systems-to-digital-asset-settlement/) |
@@ -15,7 +15,7 @@ Explore AWS sample implementations for financial messaging integration, settleme
 
 ## Example implementations
 
-| Use case | Repo | Builds on |
+| Use case | GitHub repository | Builds on |
 | --- | --- | --- |
 | Issue and redeem tokenized commercial bank deposits | [Tokenized deposits](https://github.com/aws-samples/sample-tokenized-deposits-settlement) | Bridging financial messaging systems |
 | Mint a synthetic token that tracks an S&P 500 ETF price as USDC-collateralized debt, without holding the underlying shares | [Synthetic tokenized equity](https://github.com/aws-samples/sample-tokenized-fund) | CRE Price Feeds & Proof of Reserves |
